@@ -1,0 +1,42 @@
+# Local stack: exporter + Prometheus.
+#
+#   cd deploy
+#   RICOH_CONFIG=../config.example.yaml docker compose up -d --build
+#   curl 'http://localhost:9109/probe?target=mc2000-01'
+#   open http://localhost:9090/targets
+#
+# Point RICOH_CONFIG at your own targets.yaml (it is mounted read-only).
+
+services:
+  ricoh-exporter:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: ghcr.io/zzhkhyl/ricoh-exporter:local
+    container_name: ricoh-exporter
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/ricoh-exporter/targets.yaml
+      - --log.format=json
+    volumes:
+      - ${RICOH_CONFIG:-../config.example.yaml}:/etc/ricoh-exporter/targets.yaml:ro
+    ports:
+      - "9109:9109"
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: ricoh-prometheus
+    restart: unless-stopped
+    depends_on:
+      - ricoh-exporter
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+
+volumes:
+  prometheus-data:

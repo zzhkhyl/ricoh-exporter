@@ -1,0 +1,47 @@
+groups:
+  - name: ricoh
+    rules:
+      - alert: RicohPrinterDown
+        expr: ricoh_up == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Printer {{ $labels.target }} is unreachable over SNMP"
+          description: "ricoh_up has been 0 for 3 minutes. Check power, network and SNMP community."
+
+      - alert: RicohTonerEmpty
+        expr: ricoh_toner_state{state="empty"} == 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.color }} toner is empty on {{ $labels.target }}"
+          description: "Replace the {{ $labels.color }} toner cartridge."
+
+      - alert: RicohTonerLow
+        expr: ricoh_toner_level_percent <= 20 and ricoh_toner_level_percent > 0
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.color }} toner low on {{ $labels.target }}"
+          description: "Toner level is {{ $value }}%. Order a replacement cartridge."
+
+      - alert: RicohWasteTonerMissing
+        expr: ricoh_waste_toner_present == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Waste toner cartridge missing on {{ $labels.target }}"
+          description: "The waste toner cartridge row is absent from the supplies table."
+
+      - alert: RicohPJLProbeFailing
+        expr: ricoh_pjl_up == 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PJL probe failing on {{ $labels.target }}"
+          description: "Page counters and panel messages are unavailable. SNMP metrics are unaffected."

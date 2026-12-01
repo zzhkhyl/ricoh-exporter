@@ -1,0 +1,21 @@
+# Multi-target scrape configuration.
+# Prometheus scrapes the exporter with ?target=<name>; the exporter resolves
+# the name to an address using its own targets.yaml.
+global:
+  scrape_interval: 60s
+  scrape_timeout: 15s
+
+scrape_configs:
+  - job_name: ricoh
+    metrics_path: /probe
+    static_configs:
+      - targets:
+          - mc2000-01
+          # - mc2000-02
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: ricoh-exporter:9109

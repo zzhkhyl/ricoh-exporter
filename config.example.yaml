@@ -1,0 +1,49 @@
+# ricoh-exporter configuration
+#
+# ${VAR} placeholders are expanded from the environment. Referencing an unset
+# variable is a startup error, so secrets never silently become empty.
+
+listen: ":9109"
+timeout: 3s          # per SNMP request
+retries: 1
+max_concurrent: 8    # concurrent /probe requests
+scrape_timeout: 10s  # overall budget for one probe
+
+log:
+  level: info        # debug | info | warn | error
+  format: text       # text | json
+
+pjl:
+  enabled: true      # page counters (mono/color/duplex) and panel messages
+  port: 9100
+  timeout: 2s
+
+# Only targets listed here can be probed (unless --allow-unknown-targets).
+targets:
+  - name: mc2000-01
+    address: 192.0.2.10
+    version: v2c
+    community: public
+    labels:
+      site: hz
+      room: "3F-print-area"
+
+  # - name: mc2000-02
+  #   address: 192.0.2.11
+  #   version: v2c
+  #   community: ${RICOH_SNMP_COMMUNITY}
+  #   timeout: 5s
+  #   retries: 2
+  #   pjl:
+  #     enabled: false
+  #   labels:
+  #     site: hz
+
+# SNMP v3 fields are parsed but rejected until v3 support is implemented:
+#   version: v3
+#   username: monitor
+#   security_level: authPriv
+#   auth_protocol: SHA
+#   auth_password: ${RICOH_SNMP_AUTH_PASS}
+#   priv_protocol: AES
+#   priv_password: ${RICOH_SNMP_PRIV_PASS}

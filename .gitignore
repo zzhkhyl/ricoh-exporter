@@ -1,0 +1,22 @@
+# binaries
+/ricoh-exporter
+/ricoh-exporter.exe
+/bin/
+/dist/
+
+# local config with secrets
+.env
+targets.local.yaml
+
+# editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# test output
+coverage.out
+*.test
+
+# internal design notes (not published)
+ricoh-devlop.md
+ricoh-develop.md

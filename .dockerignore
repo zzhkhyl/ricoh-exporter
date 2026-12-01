@@ -1,0 +1,11 @@
+.git
+.gitignore
+.github
+bin
+dist
+*.exe
+coverage.out
+targets.local.yaml
+.env
+ricoh-devlop.md
+ricoh-develop.md

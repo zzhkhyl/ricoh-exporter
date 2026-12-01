@@ -1,0 +1,115 @@
+# ricoh-exporter on Kubernetes.
+#
+#   kubectl apply -f deploy/k8s/deployment.yaml
+#
+# Adjust the namespace, image tag and targets below. Prometheus scrapes the
+# Service exactly as described in deploy/prometheus.yml (no ServiceMonitor
+# required).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ricoh-exporter-config
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: ricoh-exporter
+data:
+  targets.yaml: |
+    listen: ":9109"
+    timeout: 3s
+    retries: 1
+    max_concurrent: 8
+    scrape_timeout: 10s
+    log:
+      level: info
+      format: json
+    pjl:
+      enabled: true
+      port: 9100
+      timeout: 2s
+    targets:
+      - name: mc2000-01
+        address: 192.0.2.10
+        version: v2c
+        community: public
+        labels:
+          site: hz
+          room: "3F-print-area"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ricoh-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: ricoh-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ricoh-exporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ricoh-exporter
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+      containers:
+        - name: ricoh-exporter
+          image: ghcr.io/zzhkhyl/ricoh-exporter:latest
+          imagePullPolicy: IfNotPresent
+          args:
+            - --config.file=/etc/ricoh-exporter/targets.yaml
+          ports:
+            - name: http
+              containerPort: 9109
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /-/healthy
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/ricoh-exporter
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: ricoh-exporter-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ricoh-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: ricoh-exporter
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: ricoh-exporter
+  ports:
+    - name: http
+      port: 9109
+      targetPort: http
