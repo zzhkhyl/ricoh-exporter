@@ -4,6 +4,7 @@ package collector
 import (
 	"log/slog"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -123,6 +124,11 @@ func (c *Collector) metric(d *prometheus.Desc, vt prometheus.ValueType, v float6
 	vals = append(vals, c.target.Name)
 	vals = append(vals, c.labelValues...)
 	vals = append(vals, extra...)
+	for i := range vals {
+		// Device strings (panel messages, supply names, sysDescr) are not
+		// guaranteed to be valid UTF-8; Prometheus rejects such labels.
+		vals[i] = strings.ToValidUTF8(vals[i], "?")
+	}
 	m, err := prometheus.NewConstMetric(d, vt, v, vals...)
 	if err != nil {
 		c.logger.Error("build metric", "metric", d.String(), "error", err)

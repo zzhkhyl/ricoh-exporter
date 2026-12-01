@@ -93,6 +93,24 @@ func TestValidateRejectsDuplicateAndV3(t *testing.T) {
 	}
 }
 
+func TestValidateRejectsReservedLabels(t *testing.T) {
+	cfg := &Config{Targets: []Target{{
+		Name:    "a",
+		Address: "1.1.1.1",
+		Version: "v2c",
+		Labels:  map[string]string{"target": "x"},
+	}}}
+	cfg.ApplyDefaults()
+	if err := cfg.Validate(); err == nil || !strings.Contains(err.Error(), "reserved") {
+		t.Fatalf("expected reserved label error, got %v", err)
+	}
+
+	cfg.Targets[0].Labels = map[string]string{"site": "hz"}
+	if err := cfg.Validate(); err != nil {
+		t.Fatalf("valid label rejected: %v", err)
+	}
+}
+
 func TestParseTargets(t *testing.T) {
 	got, err := ParseTargets("192.0.2.10, mc2000-02 ,")
 	if err != nil {

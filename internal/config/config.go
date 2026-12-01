@@ -111,6 +111,16 @@ type Config struct {
 
 var envPattern = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]*)\}`)
 
+var labelNamePattern = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+
+// reservedLabelNames are used by the exporter itself and cannot be overridden
+// through targets[].labels.
+var reservedLabelNames = map[string]struct{}{
+	"target": {}, "stage": {}, "color": {}, "name": {}, "state": {},
+	"model": {}, "serial": {}, "firmware": {}, "market": {}, "hostname": {},
+	"message": {}, "index": {},
+}
+
 // expandEnv replaces ${VAR} placeholders with environment values. Referencing
 // an unset variable is an error so that a missing secret never silently falls
 // back to an empty community/password.
@@ -288,6 +298,20 @@ func (c *Config) Validate() error {
 			errs = append(errs, fmt.Sprintf("target %q: SNMP v3 is not implemented in this release, use v2c", t.Name))
 		default:
 			errs = append(errs, fmt.Sprintf("target %q: unsupported SNMP version %q", t.Name, t.Version))
+		}
+		labelKeys := make([]string, 0, len(t.Labels))
+		for k := range t.Labels {
+			labelKeys = append(labelKeys, k)
+		}
+		sort.Strings(labelKeys)
+		for _, k := range labelKeys {
+			if !labelNamePattern.MatchString(k) {
+				errs = append(errs, fmt.Sprintf("target %q: invalid label name %q", t.Name, k))
+				continue
+			}
+			if _, reserved := reservedLabelNames[k]; reserved {
+				errs = append(errs, fmt.Sprintf("target %q: label name %q is reserved by the exporter", t.Name, k))
+			}
 		}
 	}
 	if c.SingleTarget != nil && c.SingleTarget.Address == "" {
