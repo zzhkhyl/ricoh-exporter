@@ -25,7 +25,7 @@ targets:
     version: v2c
     community: public
     labels:
-      site: hz
+      site: example
       room: "3F-print-area"
 
   # - name: mc2000-02
@@ -37,7 +37,7 @@ targets:
   #   pjl:
   #     enabled: false
   #   labels:
-  #     site: hz
+  #     site: example
 
 # SNMP v3 fields are parsed but rejected until v3 support is implemented:
 #   version: v3

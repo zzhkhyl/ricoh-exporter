@@ -9,7 +9,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: ricoh-exporter-config
-  namespace: monitoring
+  namespace: monitor
   labels:
     app.kubernetes.io/name: ricoh-exporter
 data:
@@ -32,14 +32,14 @@ data:
         version: v2c
         community: public
         labels:
-          site: hz
+          site: example
           room: "3F-print-area"
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: ricoh-exporter
-  namespace: monitoring
+  namespace: monitor
   labels:
     app.kubernetes.io/name: ricoh-exporter
 spec:
@@ -102,7 +102,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: ricoh-exporter
-  namespace: monitoring
+  namespace: monitor
   labels:
     app.kubernetes.io/name: ricoh-exporter
 spec:

@@ -57,7 +57,7 @@ func TestLoadIgnoresPlaceholdersInComments(t *testing.T) {
 # placeholders like ${THIS_DOES_NOT_EXIST} in comments must be ignored
 targets:
   - name: p1
-    address: 10.0.0.1
+    address: 192.0.2.1
     community: ${RICOH_TEST_COMMUNITY}
 `
 	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
@@ -105,7 +105,7 @@ func TestValidateRejectsReservedLabels(t *testing.T) {
 		t.Fatalf("expected reserved label error, got %v", err)
 	}
 
-	cfg.Targets[0].Labels = map[string]string{"site": "hz"}
+	cfg.Targets[0].Labels = map[string]string{"site": "site-a"}
 	if err := cfg.Validate(); err != nil {
 		t.Fatalf("valid label rejected: %v", err)
 	}

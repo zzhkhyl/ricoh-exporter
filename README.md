@@ -55,7 +55,7 @@ kubectl apply -f deploy/k8s/deployment.yaml
 ```
 
 The manifest contains a `ConfigMap` (targets), a `Deployment` and a `Service`
-in the `monitoring` namespace. Prometheus scrapes the Service using
+in the `monitor` namespace. Prometheus scrapes the Service using
 `deploy/prometheus.yml`; no ServiceMonitor is required.
 
 ### Image
