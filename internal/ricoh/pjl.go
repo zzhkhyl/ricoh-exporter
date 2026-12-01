@@ -200,8 +200,11 @@ func pjlResponseComplete(cmd string, buf []byte) bool {
 		return true
 	}
 	if strings.Contains(cmd, "PAGECOUNT") {
-		return bytes.Contains(buf, []byte("PAGECOUNT=")) &&
-			bytes.Contains(buf, []byte("DUPLEX="))
+		marker := []byte("DUPLEX=")
+		i := bytes.Index(buf, marker)
+		// Wait for the newline after the last value so a response split across
+		// TCP segments is not truncated mid-number.
+		return i >= 0 && bytes.IndexByte(buf[i+len(marker):], '\n') >= 0
 	}
 	return false
 }
