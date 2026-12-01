@@ -51,6 +51,13 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: ricoh-exporter
+      annotations:
+        # Annotation-based discovery, compatible with the common
+        # kube-prometheus-stack "kubernetes-pods" scrape job.
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9109"
+        prometheus.io/path: "/probe"
+        prometheus.io/param_target: "mc2000-01"
     spec:
       securityContext:
         runAsNonRoot: true

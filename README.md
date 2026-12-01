@@ -58,6 +58,11 @@ The manifest contains a `ConfigMap` (targets), a `Deployment` and a `Service`
 in the `monitor` namespace. Prometheus scrapes the Service using
 `deploy/prometheus.yml`; no ServiceMonitor is required.
 
+The pod also carries `prometheus.io/scrape`, `prometheus.io/port`,
+`prometheus.io/path` and `prometheus.io/param_target` annotations, so a
+kube-prometheus-stack style `kubernetes-pods` job discovers it automatically
+and probes the configured target via `/probe?target=mc2000-01`.
+
 ### Image
 
 ```bash
