@@ -18,5 +18,4 @@ coverage.out
 *.test
 
 # internal design notes (not published)
-ricoh-devlop.md
 ricoh-develop.md

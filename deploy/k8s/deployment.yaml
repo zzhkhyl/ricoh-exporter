@@ -65,7 +65,7 @@ spec:
         runAsGroup: 65532
       containers:
         - name: ricoh-exporter
-          image: ghcr.io/zzhkhyl/ricoh-exporter:latest
+          image: ghcr.io/zzhkhyl/ricoh-exporter:0.1.0
           imagePullPolicy: IfNotPresent
           args:
             - --config.file=/etc/ricoh-exporter/targets.yaml
